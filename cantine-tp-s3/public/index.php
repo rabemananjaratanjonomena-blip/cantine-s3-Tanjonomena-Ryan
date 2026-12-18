@@ -123,7 +123,7 @@ Flight::route('POST /reserver', function () {
 
     $nbJours = (int) $debut->diff($fin)->format('%a') + 1;
 
-    $montant = montantApresMajoration($pdo, $menu, (int) $couverts, $nbJours, $dateJour, $dateDebut);
+    $montant = calculerMontant($pdo, $menu, (int) $couverts, $nbJours, $dateJour, $dateDebut);
 
     $requete = $pdo->prepare(
         'INSERT INTO reservations
