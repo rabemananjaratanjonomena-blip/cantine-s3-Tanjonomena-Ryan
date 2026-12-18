@@ -15,6 +15,7 @@
 | 2026-12-18 14:38 | T2 : R2 (dates, durée) | b8090d0 |  N1-10 à N1-14| |
 | 2026-12-18 15:05 | T3 : branchement de R3 et R4 dans la route | a43cbca |  N1-15 à N1-24| |
 | 2026-12-18 15:15 | T1 : enregistrement de la réservation avec montant 0 | cc38f98 |  N1-09 , N1-17 , N1-22 | |
+|2026-12-18 16:05 |T5 : R5 prix de base et majoration express|ebbc240|N2-01 à N2-04|---|
 
 ## Difficultés rencontrées
 
