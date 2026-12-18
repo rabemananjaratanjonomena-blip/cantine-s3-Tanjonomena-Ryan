@@ -23,6 +23,10 @@ function montantApresMajoration(
     if ($ecart >= 2 && $ecart <= 4) {
         $base = $base + intdiv($base * 10, 100);
     }
+    
+    if ($repas >= 100) {
+        $base = $base - intdiv($base * 10, 100);
+    }
 
     return $base;
 }
