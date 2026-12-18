@@ -22,8 +22,6 @@ Flight::route('GET /', function () {
     ]);
 });
 
-// Vos routes sont à ajouter ici, avant Flight::start() (voir ENONCE.md).
-// Route appelée par le formulaire (method="post" action="/reserver").
 Flight::route('POST /reserver', function () {
     $pdo = Database::connexion();
 
@@ -46,31 +44,20 @@ Flight::route('POST /reserver', function () {
 
     $message = null;
 
-    // ---------- R1 : saisies correctes ----------
-
-    // trim() enlève les espaces au début et à la fin.
-    // Sans ça, un nom fait de 3 espaces serait accepté (cas N1-02).
     $clientNettoye = trim($client);
 
-    // mb_strlen() compte les caractères (et non les octets comme strlen),
-    // donc un nom avec des accents (« Lycée ») est compté correctement.
     $longueur = mb_strlen($clientNettoye);
 
     if ($longueur < 1 || $longueur > 40) {
         $message = "R1 : le nom du client doit faire entre 1 et 40 caractères.";
     }
 
-    // ctype_digit() vaut vrai seulement si la chaîne n'a que des chiffres.
-    // Cela refuse « abc », « 12,5 », « -3 » et la chaîne vide.
-    // On ne peut pas utiliser is_numeric() : il accepterait « 12.5 ».
     if ($message === null) {
         if (!ctype_digit($couverts) || (int) $couverts < 1 || (int) $couverts > 50) {
             $message = "R1 : les couverts par jour doivent être un entier entre 1 et 50.";
         }
     }
 
-    // Requête préparée : le « ? » est remplacé par $menu de façon sûre.
-    // On ne colle jamais une variable dans le texte SQL (injection SQL).
     if ($message === null) {
         $requete = $pdo->prepare('SELECT COUNT(*) FROM menus WHERE code = ?');
         $requete->execute([$menu]);
@@ -79,7 +66,35 @@ Flight::route('POST /reserver', function () {
         }
     }
 
-    // ---------- Si refus : on réaffiche la page avec l'erreur ----------
+    $debut = null;
+    $fin = null;
+
+    if ($message === null) {
+        $debut = DateTime::createFromFormat('!Y-m-d', $dateDebut);
+        $fin = DateTime::createFromFormat('!Y-m-d', $dateFin);
+
+        $debutValide = $debut !== false && $debut->format('Y-m-d') === $dateDebut;
+        $finValide = $fin !== false && $fin->format('Y-m-d') === $dateFin;
+
+        if (!$debutValide || !$finValide) {
+            $message = "R2 : les dates doivent être au format AAAA-MM-JJ et exister.";
+        }
+    }
+
+    if ($message === null) {
+        if ($fin < $debut) {
+            $message = "R2 : la date de fin ne peut pas être avant la date de début.";
+        }
+    }
+
+    if ($message === null) {
+        $nbJours = (int) $debut->diff($fin)->format('%a') + 1;
+
+        if ($nbJours > 5) {
+            $message = "R2 : la réservation ne peut pas durer plus de 5 jours.";
+        }
+    }
+
     if ($message !== null) {
         Flight::render('accueil', [
             'reservations' => $pdo->query('SELECT * FROM reservations ORDER BY date_debut, id')->fetchAll(),
@@ -92,6 +107,5 @@ Flight::route('POST /reserver', function () {
         return;
     }
 
-    // Ici R2, R3, R4 seront ajoutées, puis l'enregistrement (T1).
 });
 Flight::start();
