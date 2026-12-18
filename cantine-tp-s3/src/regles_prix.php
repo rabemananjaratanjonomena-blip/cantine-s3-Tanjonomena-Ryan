@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-function montantApresMajoration(
+function calculerMontant(
     PDO $pdo,
     string $menu,
     int $couverts,
@@ -23,10 +23,11 @@ function montantApresMajoration(
     if ($ecart >= 2 && $ecart <= 4) {
         $base = $base + intdiv($base * 10, 100);
     }
-    
+
     if ($repas >= 100) {
         $base = $base - intdiv($base * 10, 100);
     }
 
+    $base = intdiv($base + 99, 100) * 100;
     return $base;
 }
