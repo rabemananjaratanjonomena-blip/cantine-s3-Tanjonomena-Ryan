@@ -4,11 +4,11 @@
 
 | | Nom et prénom | Numéro d'étudiant | Identifiant GitHub ou GitLab |
 |---|---|---|---|
-| Étudiant A | | ETU | |
-| Étudiant B | | ETU | |
+| Étudiant A |Rabemananjara Tanjonomena | ETU5045 |rabemananjaratanjonomena-blip |
+| Étudiant B |  Razafimbelo Ryan| ETU4678| Jypoi921|
 
 Adresse du dépôt public : 
-
+https://github.com/rabemananjaratanjonomena-blip/cantine-s3-Tanjonomena-Ryan.git
 ---
 
 ## Aide-mémoire

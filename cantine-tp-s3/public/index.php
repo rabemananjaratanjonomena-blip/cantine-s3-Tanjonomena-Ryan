@@ -22,6 +22,90 @@ Flight::route('GET /', function () {
     ]);
 });
 
-// Vos routes sont à ajouter ici, avant Flight::start() (voir ENONCE.md).
+Flight::route('POST /reserver', function () {
+    $pdo = Database::connexion();
 
+    // On les lit et on les remet dans $saisie pour réafficher le formulaire rempli.
+    $donnees = Flight::request()->data;
+    $client = (string) $donnees->client;
+    $menu = (string) $donnees->menu;
+    $couverts = (string) $donnees->couverts;
+    $dateDebut = (string) $donnees->date_debut;
+    $dateFin = (string) $donnees->date_fin;
+    $dateJour = (string) $donnees->date_jour;
+
+    $saisie = [
+        'client' => $client,
+        'menu' => $menu,
+        'couverts' => $couverts,
+        'date_debut' => $dateDebut,
+        'date_fin' => $dateFin,
+    ];
+
+    $message = null;
+
+    $clientNettoye = trim($client);
+
+    $longueur = mb_strlen($clientNettoye);
+
+    if ($longueur < 1 || $longueur > 40) {
+        $message = "R1 : le nom du client doit faire entre 1 et 40 caractères.";
+    }
+
+    if ($message === null) {
+        if (!ctype_digit($couverts) || (int) $couverts < 1 || (int) $couverts > 50) {
+            $message = "R1 : les couverts par jour doivent être un entier entre 1 et 50.";
+        }
+    }
+
+    if ($message === null) {
+        $requete = $pdo->prepare('SELECT COUNT(*) FROM menus WHERE code = ?');
+        $requete->execute([$menu]);
+        if ((int) $requete->fetchColumn() === 0) {
+            $message = "R1 : ce menu n'existe pas.";
+        }
+    }
+
+    $debut = null;
+    $fin = null;
+
+    if ($message === null) {
+        $debut = DateTime::createFromFormat('!Y-m-d', $dateDebut);
+        $fin = DateTime::createFromFormat('!Y-m-d', $dateFin);
+
+        $debutValide = $debut !== false && $debut->format('Y-m-d') === $dateDebut;
+        $finValide = $fin !== false && $fin->format('Y-m-d') === $dateFin;
+
+        if (!$debutValide || !$finValide) {
+            $message = "R2 : les dates doivent être au format AAAA-MM-JJ et exister.";
+        }
+    }
+
+    if ($message === null) {
+        if ($fin < $debut) {
+            $message = "R2 : la date de fin ne peut pas être avant la date de début.";
+        }
+    }
+
+    if ($message === null) {
+        $nbJours = (int) $debut->diff($fin)->format('%a') + 1;
+
+        if ($nbJours > 5) {
+            $message = "R2 : la réservation ne peut pas durer plus de 5 jours.";
+        }
+    }
+
+    if ($message !== null) {
+        Flight::render('accueil', [
+            'reservations' => $pdo->query('SELECT * FROM reservations ORDER BY date_debut, id')->fetchAll(),
+            'menus' => $pdo->query('SELECT code, libelle, prix FROM menus ORDER BY prix')->fetchAll(),
+            'message' => $message,
+            'type' => 'erreur',
+            'saisie' => $saisie,
+            'dateJour' => $dateJour,
+        ]);
+        return;
+    }
+
+});
 Flight::start();

@@ -10,8 +10,8 @@ Vocabulaire : un **dépôt** est le dossier suivi par Git. Un **commit** est une
 
 ```bash
 git --version
-git config --global user.name "Prénom Nom"
-git config --global user.email "votre.adresse@exemple.com"
+git config --global user.name "Tanjonomena Rabemananjara"
+git config --global user.email "rabemananjaratanjonomena@gmail.com"
 ```
 
 Le nom donné ici apparaît à côté de chacun de vos commits : c'est ainsi que l'enseignant voit qui a fait quoi.
