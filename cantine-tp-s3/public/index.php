@@ -3,8 +3,10 @@
 declare(strict_types=1);
 
 require __DIR__ . '/../vendor/autoload.php';
+require __DIR__ . '/../src/regles_b.php';
 
 use App\Database;
+use src\regles_b;
 
 Flight::set('flight.views.path', __DIR__ . '/../views');
 
@@ -95,6 +97,18 @@ Flight::route('POST /reserver', function () {
         }
     }
 
+       if ($message === null) {
+        if (!delaiRespecte($dateDebut, $dateJour)) {
+            $message = "R3 : le premier jour doit être au moins 2 jours après la date du jour.";
+        }
+    }
+
+    if ($message === null) {
+        if (!disponible($pdo, $dateDebut, $dateFin, (int) $couverts)) {
+            $message = "R4 : il n'y a pas assez de places pour toute la période demandée.";
+        }
+    }
+
     if ($message !== null) {
         Flight::render('accueil', [
             'reservations' => $pdo->query('SELECT * FROM reservations ORDER BY date_debut, id')->fetchAll(),
@@ -106,6 +120,8 @@ Flight::route('POST /reserver', function () {
         ]);
         return;
     }
+
+     
 
 });
 Flight::start();
