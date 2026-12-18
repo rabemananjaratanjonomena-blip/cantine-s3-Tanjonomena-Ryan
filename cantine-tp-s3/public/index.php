@@ -6,7 +6,6 @@ require __DIR__ . '/../vendor/autoload.php';
 require __DIR__ . '/../src/regles_b.php';
 
 use App\Database;
-use src\regles_b;
 
 Flight::set('flight.views.path', __DIR__ . '/../views');
 
@@ -121,7 +120,32 @@ Flight::route('POST /reserver', function () {
         return;
     }
 
-     
+    $requete = $pdo->prepare(
+        'INSERT INTO reservations
+            (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation)
+         VALUES
+            (:client, :menu, :couverts, :date_debut, :date_fin, :montant, :statut, :date_reservation)'
+    );
+
+    $requete->execute([
+        ':client' => $clientNettoye,        
+        ':menu' => $menu,
+        ':couverts' => (int) $couverts,     
+        ':date_debut' => $dateDebut,
+        ':date_fin' => $dateFin,
+        ':montant' => 0,                    
+        ':statut' => 'confirmee',
+        ':date_reservation' => $dateJour,   
+    ]);
+
+    Flight::render('accueil', [
+        'reservations' => $pdo->query('SELECT * FROM reservations ORDER BY date_debut, id')->fetchAll(),
+        'menus' => $pdo->query('SELECT code, libelle, prix FROM menus ORDER BY prix')->fetchAll(),
+        'message' => 'Réservation enregistrée. Montant : 0 Ar.',
+        'type' => 'succes',
+        'saisie' => [],                     
+        'dateJour' => $dateJour,
+    ]);
 
 });
 Flight::start();
