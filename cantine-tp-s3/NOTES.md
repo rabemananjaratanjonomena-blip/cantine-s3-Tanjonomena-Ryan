@@ -88,9 +88,10 @@ Cherchez une méthode avec `intdiv` ou avec `%` (le reste de la division), puis 
 
 ### Niveau 1
 
-1. 
-2. 
-3. 
+1. Le navigateur peut être contourné. On peut changer la page ou envoyer une requête sans passer par lui. Les champs sont aussi en texte libre pour tester des valeurs fausses. Donc on vérifie tout en PHP.
+2. Elle est dans la fonction `couvertsReservesCeJour()` dans R4  , avec la condition statut = 'confirmee'. Si on l'oublie, les réservations annulées comptent quand même. Mme Hanta aurait des refus  alors qu'il reste de la place. Par exemple N1-22 serait refusé.
+
+3. On vérifie dans le même ordre pour avoir toujours le même message. R3 et R4 ont besoin de dates correctes, donc R2 passe avant. Exemple : 0 couvert et la date 10/04/2026 cassent R1 et R2. Seul R1 s'affiche, car il est vérifié en premier.
 
 ### Niveau 2
 
