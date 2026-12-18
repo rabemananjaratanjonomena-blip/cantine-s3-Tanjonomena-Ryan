@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require __DIR__ . '/../vendor/autoload.php';
 require __DIR__ . '/../src/regles_b.php';
+require_once __DIR__ . '/../src/annulation.php';
 
 use App\Database;
 
@@ -148,4 +149,22 @@ Flight::route('POST /reserver', function () {
     ]);
 
 });
+
+Flight::route('POST /annuler/@id', function ($id) {
+    $pdo = Database::connexion();
+    $dateJour = (string) Flight::request()->data->date_jour;
+
+    [$ok, $message] = annulerReservation($pdo, (int) $id, $dateJour);
+
+    Flight::render('accueil', [
+        'reservations' => $pdo->query('SELECT * FROM reservations ORDER BY date_debut, id')->fetchAll(),
+        'menus' => $pdo->query('SELECT code, libelle, prix FROM menus ORDER BY prix')->fetchAll(),
+        'message' => $message,
+        'type' => $ok ? 'succes' : 'erreur',
+        'saisie' => [],
+        'dateJour' => $dateJour,
+    ]);
+});
+
+
 Flight::start();
