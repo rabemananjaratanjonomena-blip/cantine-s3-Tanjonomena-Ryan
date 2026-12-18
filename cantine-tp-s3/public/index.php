@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require __DIR__ . '/../vendor/autoload.php';
 require __DIR__ . '/../src/regles_b.php';
+require __DIR__ . '/../src/regles_prix.php';
 
 use App\Database;
 
@@ -120,6 +121,10 @@ Flight::route('POST /reserver', function () {
         return;
     }
 
+    $nbJours = (int) $debut->diff($fin)->format('%a') + 1;
+
+    $montant = montantApresMajoration($pdo, $menu, (int) $couverts, $nbJours, $dateJour, $dateDebut);
+
     $requete = $pdo->prepare(
         'INSERT INTO reservations
             (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation)
@@ -133,7 +138,7 @@ Flight::route('POST /reserver', function () {
         ':couverts' => (int) $couverts,     
         ':date_debut' => $dateDebut,
         ':date_fin' => $dateFin,
-        ':montant' => 0,                    
+        ':montant' => $montant,                    
         ':statut' => 'confirmee',
         ':date_reservation' => $dateJour,   
     ]);
@@ -141,7 +146,7 @@ Flight::route('POST /reserver', function () {
     Flight::render('accueil', [
         'reservations' => $pdo->query('SELECT * FROM reservations ORDER BY date_debut, id')->fetchAll(),
         'menus' => $pdo->query('SELECT code, libelle, prix FROM menus ORDER BY prix')->fetchAll(),
-        'message' => 'Réservation enregistrée. Montant : 0 Ar.',
+        'message' => 'Réservation enregistrée. Montant : ' . $montant . ' Ar.',
         'type' => 'succes',
         'saisie' => [],                     
         'dateJour' => $dateJour,
